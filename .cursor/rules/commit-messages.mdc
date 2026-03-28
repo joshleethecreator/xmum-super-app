@@ -1,0 +1,24 @@
+---
+description: Conventional Commits for this repo — subject, body, footers (English, neutral tone)
+alwaysApply: true
+---
+
+# Commit messages (XMUM Super App)
+
+When proposing or writing Git commits for this repository, follow [Contributing.md](../../Contributing.md#commit-message-convention) (repo root). Summary:
+
+- **Format:** Conventional Commits — `type(optional-scope): imperative description` (English, neutral technical tone).
+- **Subject:** Lowercase after the colon, no trailing period, ≤72 characters; ~50 when possible. Imperative mood.
+- **Body:** Include a short body on almost every commit (blank line after subject, 1–3 lines, ~72 char wrap): what beyond the subject; why if non-obvious.
+- **Footers when relevant:** `Closes` / `Fixes` / `Refs`, `BREAKING CHANGE:`, `Co-authored-by:`.
+- **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `perf`, `ci`, `build`.
+
+Template:
+
+```text
+type(scope): short imperative description
+
+Short body: what this does beyond the subject. Why, if not obvious.
+
+Closes #123
+```

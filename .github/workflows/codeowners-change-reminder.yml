@@ -1,0 +1,37 @@
+# Optional visibility: GitHub still enforces approvals via branch protection
+# ("Require review from Code Owners"), not via this workflow.
+name: CODEOWNERS change reminder
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "CODEOWNERS"
+      - ".github/CODEOWNERS"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const marker = "<!-- codeowners-change-reminder -->";
+            const body = `${marker}
+            This PR changes **CODEOWNERS** (who must approve which paths). Ensure **Require review from Code Owners** is enabled on the protected branch, and that [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) uses real teams or usernames (not placeholders).`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            if (comments.some((c) => c.body?.includes(marker))) return;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });

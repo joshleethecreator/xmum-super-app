@@ -19,7 +19,7 @@ Early-stage community project. See `ROADMAP.md` for priorities.
 - `SECURITY.md`
 - `SUPPORT.md`
 - `docs/ARCHITECTURE.md`
-- `docs/prd/README.md` (PRD index)
+- `docs/modules/README.md` (module documentation index — PRDs, design docs, operational guides per module)
 - `docs/ADR/` — ADR files; see `docs/ADR/README.md` for optional `adr-tools` usage and install notes
 
 ## License

@@ -64,11 +64,11 @@ The XMUM Super App scopes an anonymous confession module with moderation as a fi
 
 ### MVP
 
-- Post, feed, report, moderation queue and admin actions at the level described in [Moderation guide](../confession/MODERATION.md).
+- Post, feed, report, moderation queue and admin actions at the level described in [Moderation guide](./moderation.md).
 
 ### Later phases
 
-- Richer discovery, notifications, stronger automation, and cross-module identity/profile integration per [Roadmap](../../ROADMAP.md).
+- Richer discovery, notifications, stronger automation, and cross-module identity/profile integration per [Roadmap](../../../ROADMAP.md).
 
 ## Risks, open questions, and pending decisions
 
@@ -78,9 +78,9 @@ The XMUM Super App scopes an anonymous confession module with moderation as a fi
 
 ## Technical appendix
 
-- **Architecture:** [../ARCHITECTURE.md](../ARCHITECTURE.md) — Flutter modular features (including confession), modular monolith API and worker pattern, data/infra overview.
-- **Moderation (operational detail):** [../confession/MODERATION.md](../confession/MODERATION.md) — workflow, moderator actions, minimum safety controls.
-- **ADR:** [0001-modular-monolith-first.md](../ADR/0001-modular-monolith-first.md) — backend modular monolith and domain boundaries (Auth/User, Confession, Campus Driver, Notifications).
+- **Architecture:** [../../ARCHITECTURE.md](../../ARCHITECTURE.md) — Flutter modular features (including confession), modular monolith API and worker pattern, data/infra overview.
+- **Moderation (operational detail):** [./moderation.md](./moderation.md) — workflow, moderator actions, minimum safety controls.
+- **ADR:** [0001-modular-monolith-first.md](../../ADR/0001-modular-monolith-first.md) — backend modular monolith and domain boundaries (Auth/User, Confession, Campus Driver, Notifications).
 
 ### Architecture notes
 

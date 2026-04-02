@@ -27,8 +27,8 @@ Use this when adding a **new product area** or **major initiative** (new module,
 
 | Step | What to do |
 |------|------------|
-| **PRD** | Add `docs/prd/<initiative-slug>.md` (copy from [docs/prd/_template.md](docs/prd/_template.md)) and link it from [docs/prd/README.md](docs/prd/README.md). One PRD per initiative, not per tiny feature. |
-| **Module docs** | Add `docs/<module>/` for that area only: runbooks, policies, integration notes, pointers to Flutter/backend paths (see [docs/confession/](docs/confession/)). Keep system-wide shape in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); do not duplicate global architecture in every module folder. |
+| **Module folder** | Copy [docs/modules/_template/](docs/modules/_template/) to `docs/modules/<module-slug>/`. Fill in `prd.md` first, then technical docs as needed. Delete skeleton files that don't apply and add a row to [docs/modules/README.md](docs/modules/README.md). |
+| **Module docs** | PRD, design docs, and operational guides live together inside each module folder (e.g. [docs/modules/confession/](docs/modules/confession/)). Keep system-wide shape in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); do not duplicate global architecture in every module folder. |
 | **ADRs** | When a choice is hard to reverse or sets a precedent for the whole repo, follow [Governance.md](Governance.md) and [docs/ADR/README.md](docs/ADR/README.md). |
 | **Changelog** | User-visible or otherwise notable changes go under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md). |
 

@@ -28,5 +28,10 @@ dev_dependencies:
   build_runner: ^2.4.13
   freezed: ^2.5.7
   json_serializable: ^6.8.0
-  custom_lint: ^0.7.5
+  # 0.7.4+ requires freezed_annotation ^3; core stays on freezed 2 for now.
+  custom_lint: 0.7.3
   riverpod_lint: ^2.6.2
+
+# Aligns custom_lint 0.7.x with analyzer 7.6+ (avoids analyzer_plugin 0.12 compile errors).
+dependency_overrides:
+  analyzer_plugin: ^0.13.0

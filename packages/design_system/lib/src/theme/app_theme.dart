@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/app_colors.dart';
-import '../tokens/app_typography.dart';
+import 'package:design_system/src/tokens/app_colors.dart';
+import 'package:design_system/src/tokens/app_typography.dart';
 
 /// Builds [ThemeData] from [AppColors] and [AppTypography] tokens.
 abstract final class AppTheme {

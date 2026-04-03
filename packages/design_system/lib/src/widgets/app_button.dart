@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/app_spacing.dart';
+import 'package:design_system/src/tokens/app_spacing.dart';
 
 /// Primary action button. Wraps [FilledButton] with standard sizing and
 /// an optional loading state.

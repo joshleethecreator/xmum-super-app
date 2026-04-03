@@ -1,5 +1,5 @@
 /// Public API surface for the `design_system` package.
-library design_system;
+library;
 
 // Tokens
 export 'src/tokens/app_colors.dart';

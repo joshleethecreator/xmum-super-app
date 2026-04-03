@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'app.dart';
-import 'di/providers.dart';
-import 'flavors/flavor_config.dart';
+import 'package:xmum_app/app.dart';
+import 'package:xmum_app/di/providers.dart';
+import 'package:xmum_app/flavors/flavor_config.dart';
 
 /// Initializes platform bindings and shared services, then launches the app.
 ///

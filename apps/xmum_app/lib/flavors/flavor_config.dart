@@ -1,4 +1,4 @@
-import 'flavor.dart';
+import 'package:xmum_app/flavors/flavor.dart';
 
 /// Per-flavor runtime configuration injected at app startup.
 class FlavorConfig {

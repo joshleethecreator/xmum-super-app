@@ -1,7 +1,7 @@
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../flavors/flavor_config.dart';
+import 'package:xmum_app/flavors/flavor_config.dart';
 
 /// Returns the list of provider overrides to pass to [ProviderScope].
 ///

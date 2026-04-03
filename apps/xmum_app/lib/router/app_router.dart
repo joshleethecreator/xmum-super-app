@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'guards/auth_guard.dart';
+import 'package:xmum_app/router/guards/auth_guard.dart';
 
 part 'app_router.g.dart';
 

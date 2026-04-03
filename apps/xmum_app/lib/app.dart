@@ -2,7 +2,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'router/app_router.dart';
+import 'package:xmum_app/router/app_router.dart';
 
 /// Root widget. Reads the router from Riverpod and mounts [MaterialApp.router].
 class App extends ConsumerWidget {

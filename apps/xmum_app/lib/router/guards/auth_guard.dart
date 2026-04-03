@@ -2,7 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../routes.dart';
+import 'package:xmum_app/router/routes.dart';
 
 /// Redirects unauthenticated users to [Routes.login].
 ///

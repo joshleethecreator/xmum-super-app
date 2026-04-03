@@ -17,9 +17,13 @@ Thanks for contributing to XMUM Super App.
 ## Quick Start
 
 1. Fork and clone the repository.
-2. Create a feature branch from `main`.
-3. Run formatting, linting, and tests before opening a PR.
-4. Keep changes small and scoped to one concern.
+2. Install [Flutter](https://docs.flutter.dev/get-started/install) and [Melos](https://pub.dev/packages/melos). Activate Melos with `dart pub global activate melos` and ensure the pub cache `bin` directory is on your `PATH` so `melos` is available.
+3. From the repository root, run `melos bootstrap` to link local packages in the workspace.
+4. Before opening a PR, run `melos run analyze` and `melos run test` (see [melos.yaml](melos.yaml) for other scripts such as `format` and `build_runner`).
+5. Create a feature branch from `main`.
+6. Keep changes small and scoped to one concern.
+
+To run the Flutter shell locally, use `cd apps/xmum_app` and `flutter run`; flavor entrypoints are described in [apps/xmum_app/README.md](apps/xmum_app/README.md).
 
 ## New features and documentation
 
@@ -159,8 +163,8 @@ Write entries as short, imperative bullets (like commit summaries). Breaking cha
 
 ## Required Checks Before Merge
 
-- Lint passes
-- Tests pass
+- `melos run analyze` passes (or equivalent `dart analyze` per package if agreed in the PR)
+- `melos run test` passes where tests apply
 - Documentation updated when behavior changes
 - `CHANGELOG.md` updated when the change is notable (see [Changelog](#changelog))
 - PR description includes test notes and impact

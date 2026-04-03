@@ -1,0 +1,32 @@
+name: core
+description: Shared networking, session, error handling, and DTO contracts for XMUM Super App.
+publish_to: none
+
+version: 0.1.0
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+
+dependencies:
+  # Pure-Dart HTTP client (no Flutter dependency required).
+  dio: ^5.8.0+1
+
+  # Riverpod for session state management.
+  riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Value types and JSON serialisation.
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+
+  # Secure token persistence.
+  flutter_secure_storage: ^9.2.4
+
+dev_dependencies:
+  test: ^1.25.0
+  riverpod_generator: ^2.6.2
+  build_runner: ^2.4.13
+  freezed: ^2.5.7
+  json_serializable: ^6.8.0
+  custom_lint: ^0.7.5
+  riverpod_lint: ^2.6.2

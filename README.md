@@ -42,7 +42,7 @@ cd apps/xmum_app
 flutter run
 ```
 
-For development or staging flavors, see [apps/xmum_app/README.md](apps/xmum_app/README.md).
+For development or staging flavors and **Android emulator / device setup** (including when CLI `emulator` cannot find the SDK), see [apps/xmum_app/README.md](apps/xmum_app/README.md#android-emulator-and-devices).
 
 ## Documentation
 

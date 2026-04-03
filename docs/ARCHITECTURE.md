@@ -1,127 +1,308 @@
 # Architecture Overview
 
-## Context and constraints
+## Purpose / Scope
 
-- Initial audience is **campus scale** with a **small contributor team**.
-- Backend follows [ADR 0001](ADR/0001-modular-monolith-first.md): **modular monolith** first, with clear domain boundaries.
-- Client is a **Flutter super app**; feature boundaries should mirror capabilities, not every screen file.
+This document defines the target architecture for XMUM Super App and the boundaries needed to keep delivery fast as modules grow.
 
-Further client-structure decisions are recorded in [ADR 0002](ADR/0002-flutter-client-modules-and-api-boundaries.md).
+It covers:
 
----
+- Flutter super app structure (shell, shared packages, feature modules).
+- Backend shape (modular monolith with explicit domain boundaries).
+- API and event contracts between domains.
+- Operational concerns: security, observability, quality gates, and evolution.
 
-## Personas and non-functional requirements
+It does not cover:
 
-These inform module boundaries and operational choices more than folder layout alone.
+- Full endpoint-level API specs (maintained in module docs and API references).
+- UI copy/details or product requirements (maintained in module PRDs).
+- Runbook-level deployment commands (maintained in operations documentation).
 
-### Personas
+System boundary:
 
-| Persona | Description | Primary flows |
-| ------- | ----------- | ------------- |
-| **Student** | End user of campus features | Auth, confession (read/post), campus driver (request ride, track trip), notification preferences |
-| **Moderator** | Reviews confession content | Queue, approve/reject, policy enforcement; may use dedicated tools or role-gated in-app surfaces later |
-| **Driver** | Fulfills campus driver trips | Accept/decline, navigation to pickup/dropoff, status updates |
-
-Assumptions are revisable: moderator workflows might stay API-first with a separate admin UI; drivers might be a subset of students with a **driver** role.
-
-### Non-functional requirements (initial)
-
-| Area | Expectation |
-| ---- | ----------- |
-| **Availability** | Best-effort high availability for API; campus use tolerates short maintenance windows early on |
-| **Latency** | Campus driver status and ride flows should feel responsive; target interactive API responses on the order of hundreds of ms under normal load (not a hard SLA until measured) |
-| **Confession moderation** | Moderation queue processed within a **best-effort** SLA; define concrete targets when moderation volume is known |
-| **Privacy / data residency** | Campus-focused deployment; **anonymous confession** requires a deliberate threat model (logging, metadata, correlation with auth — see Security section) |
-| **Observability** | Correlation ID from client through API (and worker) for debugging; structured logs per domain where practical |
+- Mobile app client (Flutter super app).
+- Backend HTTP API.
+- Async worker process.
+- Supporting infrastructure (database, optional cache, object storage, observability stack).
 
 ---
 
-## Frontend (Flutter)
+## Context and Constraints
 
-### Module layout and package graph
+- Initial target is campus-scale adoption with a small contributor team.
+- Early priority is speed and maintainability over distributed-system complexity.
+- Backend follows [ADR 0001](ADR/0001-modular-monolith-first.md): modular monolith first.
+- Client structure follows [ADR 0002](ADR/0002-flutter-client-modules-and-api-boundaries.md): thin shell plus feature modules.
+- Documentation layout follows [ADR 0003](ADR/0003-module-centric-docs-layout.md): module-centric docs with cross-cutting docs at root.
 
-Packages are **logical boundaries**; the repository may start as a single app and split into packages as features stabilize.
+Constraints and expectations:
 
-Intended dependency direction (no cycles: features must not depend on each other):
+- Timeline favors incremental delivery and low operational overhead.
+- Budget assumes cost-aware infra (single API + worker before service split).
+- Compliance/privacy expectations are campus-focused, with extra care for anonymous confession and location data.
+
+Assumptions that may change:
+
+- Moderator tooling may remain API-first or move to dedicated admin surfaces.
+- Drivers may be a role under student identities rather than a separate identity model.
+- Concrete latency/SLA targets will tighten when real traffic is measured.
+
+---
+
+## Architecture Principles
+
+- Modularity over convenience: each capability has a clear owner.
+- Clear ownership: each domain owns its business logic and primary data.
+- Low coupling: no lateral feature imports in frontend, no hidden cross-domain data access in backend.
+- High cohesion: related use cases, models, and tests stay in the same module.
+- Evolvability: stable contracts now so extraction later is mostly deployment work.
+- Controlled integration points: shell and platform layers are explicit extension points.
+
+Primary changeability rule:
+
+- Feature teams should change one module most of the time; framework-level edits should be limited to predefined extension points (route registration, DI wiring, shared contracts).
+
+---
+
+## System Overview
+
+High-level component model:
+
+- `xmum_app` shell bootstraps app, environment, routing, and DI.
+- Shared packages provide core runtime concerns and UI system.
+- Feature modules implement business flows (auth, confession, campus driver, notifications).
+- One backend API process hosts all domains in a modular monolith.
+- One async worker handles retryable/long-running jobs.
+- Shared infrastructure supports persistent data, media, cache, and telemetry.
+
+```mermaid
+flowchart LR
+  MobileClient["FlutterSuperApp(xmum_app)"] --> ApiService["BackendAPI(ModularMonolith)"]
+  ApiService --> PrimaryDb["PrimaryDatabase(Relational)"]
+  ApiService --> QueueOutbox["QueueOrOutbox"]
+  QueueOutbox --> Worker["AsyncWorker"]
+  Worker --> PushProvider["PushOrEmailProvider"]
+  ApiService --> ObjectStorage["ObjectStorage(Private)"]
+  ApiService --> Cache["Redis(Optional)"]
+  MobileClient --> Observability["RequestIdAndTelemetry"]
+  ApiService --> Observability
+  Worker --> Observability
+```
+
+---
+
+## Frontend Architecture (Super App)
+
+### Module structure
+
+Intended package graph:
 
 ```text
-xmum_app (shell: bootstrap, flavors, root router registration)
-  ├── packages/design_system   (tokens, shared widgets — no business logic)
-  ├── packages/core            (ApiClient, env, DTOs, auth session interfaces)
+xmum_app (shell: bootstrap, flavors, root router, DI composition)
+  ├── packages/design_system
+  ├── packages/core
   ├── packages/feature_auth
   ├── packages/feature_confession
   ├── packages/feature_campus_driver
   └── packages/feature_notifications
 ```
 
-- **Shell (`xmum_app`)** owns `MaterialApp` / theme wiring, **environment flavors** (dev/staging/prod base URLs), and registration of **routes** that delegate into feature libraries.
-- **`core`** implements HTTP, error mapping, and optional **token refresh / 401** handling; features depend on abstractions (`AuthRepository`, `ApiClient`) provided at the shell.
-- **`design_system`** holds visual tokens and reusable UI; it does not call the network.
-- **Feature packages** own their screens, local state, and feature-specific repositories that use `core` types.
+Responsibilities:
 
-Forbidden: `feature_confession` importing `feature_campus_driver` (or vice versa); `core` importing any `feature_*`.
+- `xmum_app` shell owns app bootstrap, `MaterialApp`, flavor/environment wiring, global route registration, and dependency composition.
+- `core` owns HTTP client, error mapping, shared DTO primitives/contracts, auth/session interfaces, and request metadata behavior.
+- `design_system` owns tokens and reusable presentation components only.
+- `feature_*` modules own screens, state, use cases, and feature repositories using `core` interfaces.
 
-### Navigation and dependency injection
+### Dependency rules
 
-- **Navigation:** A **single** router owner in the shell (e.g. `go_router` or equivalent) defines the full route table; features expose **route builders** or named route constants consumed by the shell. Deep links and push notification targets map into the same table.
-- **Dependency injection:** Shell composes providers (e.g. Riverpod / Provider / `get_it` — choice is implementation detail) and passes **shared** services into feature entry points. Features receive `ApiClient` and session contracts from `core`, not from sibling features.
+- Allowed: `feature_* -> core`, `feature_* -> design_system`.
+- Forbidden: `feature_a -> feature_b`.
+- Forbidden: `core -> any feature_*`.
+- Forbidden: business logic in `design_system`.
 
-### Client build and quality
+### Routing and DI ownership
 
-- **CI:** `dart analyze`, `dart test`, and release builds (`apk` / `ipa` or store pipelines) on agreed branches.
-- **Testing:** Unit tests for repositories and parsers; widget tests for critical flows per feature; integration tests used sparingly for end-to-end smoke.
-
----
-
-## Backend (modular monolith)
-
-Domains align with [ADR 0001](ADR/0001-modular-monolith-first.md). Boundaries reflect **capabilities**, not mobile screens.
-
-### Owned data and responsibilities
-
-| Domain | Owns (data / responsibility) | Public-facing role |
-| ------ | ---------------------------- | ------------------ |
-| **Auth / User** | Identities, credentials, sessions, roles, device tokens for push (registration endpoint) | Other domains **do not** duplicate user tables; they reference user IDs and ask Auth for authorization decisions |
-| **Confession** | Posts, threads or categories as designed, moderation state, audit suitable for policy | Anonymity rules and moderator actions; no accidental identity leakage in APIs or logs |
-| **Campus driver** | Ride requests, offers, trip lifecycle, driver/student linkage for trips, location updates as designed | Consistency of trip state; sensitive location minimized and retained only as needed |
-| **Notifications** | Templates, delivery channels, per-user preferences, outbound job scheduling | Consumes **events** or calls from other domains; does not own confession or trip business rules |
-
-### Internal APIs and events (cross-domain)
-
-Concrete HTTP shapes belong in API docs; at architecture level, the following **contracts** should exist so modules stay loosely coupled inside the monolith:
-
-1. **Auth → all domains:** Validate session or service context; expose role checks (e.g. moderator, driver) without exposing raw credential stores.
-2. **Confession → Notifications:** **Post approved / rejected** (or equivalent) triggers user-visible notification according to preferences.
-3. **Campus driver → Notifications:** **Trip state change** (assigned, arriving, completed, cancelled) triggers notifications to rider and driver as appropriate.
-4. **Campus driver ↔ Auth:** **Driver eligibility** (verified driver role, optional document state) before showing or accepting trips.
-5. **Async worker:** **Long-running or retryable work** (email/push fan-out, digest jobs, heavy moderation assists) runs in the separate worker process described below; API enqueues work or writes outbox rows — **idempotent** consumers.
-
-Refine names and payloads when implementing; the important part is **one direction of dependency** (e.g. confession publishes “moderation outcome,” notifications subscribes).
-
-### Process shape
-
-- **One HTTP API** service hosting all domains with **module-level** enforcement of imports and schemas.
-- **One async worker** (same codebase, different entrypoint) for queues, scheduled jobs, and notification delivery retries.
+- Single router owner in shell defines the authoritative route table.
+- Features expose route builders/constants consumed by shell.
+- Shell composes and injects shared dependencies into feature entry points.
+- Deep links and push navigation targets resolve through the same root routing layer.
 
 ---
 
-## Data and infrastructure
+## Backend Architecture
 
-- **Primary database:** Relational store for core data; prefer **clear table ownership** per domain to avoid a shared grab-bag schema without an owner.
-- **Optional Redis:** Caching, rate limits, ephemeral coordination; document which domain owns which keyspaces.
-- **Object storage:** Media uploads (e.g. confession attachments); **private** buckets, presigned URLs or server-mediated upload as implemented.
-- **Observability:** Accept `X-Request-Id` or generate one; propagate to worker and logs.
+Backend runs as a modular monolith per [ADR 0001](ADR/0001-modular-monolith-first.md), with module boundaries aligned to capabilities:
+
+- Auth/User
+- Confession
+- Campus Driver
+- Notifications
+
+### Domain responsibilities and ownership boundaries
+
+| Domain | Owns | Must not own |
+| ------ | ---- | ------------- |
+| Auth/User | identities, credentials, sessions, roles, device-token registration | confession moderation logic, trip lifecycle logic |
+| Confession | posts, categories/threads, moderation state, policy audit trail | user credential data, notification delivery internals |
+| Campus Driver | ride requests, assignment/trip lifecycle, trip status transitions | confession content rules, notification template ownership |
+| Notifications | templates, channel preferences, delivery scheduling/retries | trip/confession business decisions |
+
+Boundary rule:
+
+- Domains reference shared IDs and explicit contracts, not direct ownership of another domain's internal tables or internal services.
 
 ---
 
-## Security (summary)
+## Data Ownership and Storage
 
-- **Trust boundary** is **mobile app ↔ API**; use TLS for all production traffic.
-- **Anonymous confession:** Avoid logging raw content with account identifiers; define what metadata is stored and who can see it.
-- **Campus driver:** Location data **minimization** and retention limits; align with platform permission UX in the Flutter driver feature.
+- Primary relational database is used for core business data.
+- Each table/aggregate has one clear owning domain.
+- Cross-domain reads should happen through contracts/APIs/events, not ad-hoc joins into another domain's internals.
+- Optional Redis may be used for caching, rate limiting, and ephemeral coordination with documented key ownership.
+- Object storage handles media (for example confession attachments) using private buckets and controlled access (presigned URLs or mediated access).
+- Data retention must be explicit for sensitive datasets, especially location and moderation-related artifacts.
 
 ---
 
-## Evolution path
+## API and Contract Conventions
 
-Extract **microservices** only when scaling or **team ownership** pressure is proven. Until then, keep **stable HTTP surface areas** per domain so a future split is mostly deployment wiring, not a rewrite of business logic.
+- Public API is versioned REST JSON (for example `/v1` path prefix or equivalent agreed strategy).
+- Request and response models use explicit DTOs with stable field semantics.
+- Errors use a stable machine-readable structure (`code`, `message`, optional `details`).
+- Correlation/request ID is accepted from client and propagated through API and worker paths.
+
+Backward compatibility policy:
+
+- Non-breaking additive changes are preferred.
+- Breaking changes require version bump or explicit migration path.
+- Contract changes should be documented in module docs and/or ADR when architectural impact exists.
+
+---
+
+## Cross-Module Communication
+
+Preferred communication model:
+
+- Synchronous calls for request-time checks that require immediate decisions.
+- Asynchronous events/jobs for fan-out, retries, notifications, and long-running processing.
+
+Initial contract examples:
+
+- Auth provides role/session validation to other domains.
+- Confession publishes moderation outcomes for notification processing.
+- Campus Driver publishes trip state changes for user notifications.
+- Campus Driver validates driver eligibility through Auth contracts.
+
+Reliability rules:
+
+- Async consumers are idempotent.
+- Retries are safe by design (deduplication keys or idempotent handlers).
+- Event payloads are version-aware and avoid leaking private internals.
+
+---
+
+## Security and Privacy
+
+- Trust boundary is mobile client to API; production traffic uses TLS.
+- Authorization is role- and policy-based, centered in explicit domain checks.
+- Sensitive data classification and handling must be documented per module.
+
+Special handling:
+
+- Anonymous confession: prevent identity leakage via logs, traces, and unintended joins; limit access to moderation metadata.
+- Campus driver location: minimize collection frequency, enforce retention limits, and keep permission UX aligned with platform guidance.
+
+---
+
+## Observability and Operations
+
+Observability baseline:
+
+- Structured logs with domain/module context.
+- End-to-end request correlation IDs (client, API, worker).
+- Metrics for latency, error rates, queue depth, and key business flow health.
+- Alerts on sustained error/latency regressions and failed background jobs.
+
+Operational model:
+
+- One API process for synchronous domain traffic.
+- One worker process for queued/scheduled asynchronous tasks.
+- Shared deploy/version tracking so API-worker compatibility is controlled.
+
+---
+
+## Quality Strategy
+
+Testing strategy:
+
+- Unit tests for domain logic, repositories, and parsers.
+- Widget tests for critical UI flows per feature module.
+- Integration tests for key end-to-end scenarios.
+- End-to-end smoke checks for release confidence.
+
+CI quality gates (minimum):
+
+- Static analysis (`dart analyze` and backend lint/type checks as applicable).
+- Automated tests (`dart test` and backend test suites).
+- Build verification for releasable artifacts (app builds and backend build/image).
+
+---
+
+## Change Workflow / Extensibility
+
+Goal: adding or changing a feature should mainly touch one feature module plus explicit shell integration points.
+
+### New feature module workflow
+
+1. Create `feature_<domain>` module/package aligned to a business capability.
+2. Implement screens/state/use-cases/repos inside that module.
+3. Add/extend API contracts in domain-owned backend module.
+4. Register routes in shell root router.
+5. Wire dependencies in shell DI composition.
+6. Add module-level tests and contract tests.
+7. Update module docs under `docs/modules/<module-name>/`.
+
+### Expected change boundaries
+
+- Typical feature change: `feature_*` + tests + module docs.
+- Shell change is acceptable only for route/DI/feature registration.
+- Changes to `core` or shared architecture contracts require broader review because they affect multiple modules.
+
+---
+
+## ADRs and Decision Log
+
+Architecture decisions must stay traceable:
+
+- ADR directory and process: [docs/ADR/README.md](ADR/README.md)
+- Existing ADRs:
+  - [ADR 0001: Start with Modular Monolith](ADR/0001-modular-monolith-first.md)
+  - [ADR 0002: Flutter client modules and API boundaries](ADR/0002-flutter-client-modules-and-api-boundaries.md)
+  - [ADR 0003: Module-centric documentation layout](ADR/0003-module-centric-docs-layout.md)
+- Decision index: [docs/DECISION_LOG.md](DECISION_LOG.md)
+
+Rule:
+
+- Major architecture changes require a new ADR and corresponding decision-log update.
+
+---
+
+## Evolution Path
+
+Default strategy:
+
+- Keep modular monolith while scale and team size remain manageable.
+- Optimize boundaries and contracts before introducing distributed complexity.
+
+Extract services only when triggers are proven:
+
+- Team ownership friction: independent teams blocked by shared release/deploy cadence.
+- Load profile: specific domains exceed scaling limits of current process model.
+- Reliability isolation: failures in one domain repeatedly impact others.
+- Operational need: independent scaling/security/compliance boundaries are required.
+
+When extraction happens:
+
+- Preserve existing API/event contracts first.
+- Move one domain at a time behind stable interfaces.
+- Treat extraction as deployment/runtime evolution, not business-logic rewrite.

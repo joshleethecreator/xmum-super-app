@@ -2,7 +2,7 @@
 ///
 /// Feature packages and the shell import only this file; nothing under
 /// `src/` is part of the public contract.
-library core;
+library;
 
 // Network
 export 'src/network/api_client.dart';

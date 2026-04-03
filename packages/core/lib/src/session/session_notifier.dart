@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'session_state.dart';
+import 'package:core/src/session/session_state.dart';
 
 part 'session_notifier.g.dart';
 

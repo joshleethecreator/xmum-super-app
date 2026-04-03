@@ -21,16 +21,15 @@ final class ServerException extends AppException {
 
 /// Network-level failure: no connectivity, timeout, DNS error.
 final class NetworkException extends AppException {
-  const NetworkException([String message = 'Network unavailable']) : super(message);
+  const NetworkException([super.message = 'Network unavailable']);
 }
 
 /// Session has expired or is absent; redirect to login.
 final class UnauthorizedException extends AppException {
-  const UnauthorizedException([String message = 'Unauthorised']) : super(message);
+  const UnauthorizedException([super.message = 'Unauthorised']);
 }
 
 /// Unexpected local failure: JSON parse error, assertion, etc.
 final class UnexpectedException extends AppException {
-  const UnexpectedException([String message = 'An unexpected error occurred'])
-      : super(message);
+  const UnexpectedException([super.message = 'An unexpected error occurred']);
 }

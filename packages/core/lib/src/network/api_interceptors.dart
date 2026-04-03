@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:riverpod/riverpod.dart';
 
-import '../session/session_notifier.dart';
-import '../session/session_state.dart';
-import 'request_metadata.dart';
+import 'package:core/src/session/session_notifier.dart';
+import 'package:core/src/session/session_state.dart';
+import 'package:core/src/network/request_metadata.dart';
 
 /// Attaches a correlation ID and the current bearer token to every request.
 class AuthInterceptor extends Interceptor {

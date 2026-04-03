@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'api_interceptors.dart';
+import 'package:core/src/network/api_interceptors.dart';
 
 part 'api_client.g.dart';
 

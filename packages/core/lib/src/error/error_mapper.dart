@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
-import '../dto/error_response_dto.dart';
-import 'app_exception.dart';
+import 'package:core/src/dto/error_response_dto.dart';
+import 'package:core/src/error/app_exception.dart';
 
 /// Converts a [DioException] into the project's [AppException] hierarchy.
 abstract final class ErrorMapper {

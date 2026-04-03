@@ -1,0 +1,40 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/extensions.json
+
+# Dart / Flutter (all packages and apps)
+**/.dart_tool/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/doc/api/
+
+# Melos — generated per package when bootstrapping with pubspec overrides
+**/pubspec_overrides.yaml
+
+# Coverage
+**/coverage/
+*.lcov
+
+# Symbols / obfuscation (release tooling)
+app.*.symbols
+app.*.map.json
+
+# Local env and secrets (keep .env.example committed if you add one)
+.env
+.env.*.local
+
+# Python (backend, scripts)
+__pycache__/
+*.py[cod]
+.venv/
+venv/

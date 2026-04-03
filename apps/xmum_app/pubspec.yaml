@@ -1,0 +1,48 @@
+name: xmum_app
+description: XMUM Super App — shell application.
+publish_to: none
+
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Routing
+  go_router: ^15.0.0
+
+  # State management / DI
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Shared packages
+  core:
+    path: ../../packages/core
+  design_system:
+    path: ../../packages/design_system
+
+  # Features
+  feature_auth:
+    path: ../../packages/feature_auth
+  feature_confession:
+    path: ../../packages/feature_confession
+  feature_campus_driver:
+    path: ../../packages/feature_campus_driver
+  feature_notifications:
+    path: ../../packages/feature_notifications
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  riverpod_generator: ^2.6.2
+  build_runner: ^2.4.13
+  custom_lint: ^0.7.5
+  riverpod_lint: ^2.6.2
+
+flutter:
+  uses-material-design: true

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../session/session_notifier.dart';
+import '../session/session_state.dart';
 import 'request_metadata.dart';
 
 /// Attaches a correlation ID and the current bearer token to every request.

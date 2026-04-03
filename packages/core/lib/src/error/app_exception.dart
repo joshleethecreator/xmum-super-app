@@ -11,9 +11,9 @@ sealed class AppException implements Exception {
 final class ServerException extends AppException {
   const ServerException({
     required this.code,
-    required super.message,
+    required String message,
     this.details,
-  });
+  }) : super(message);
 
   final String code;
   final Object? details;
@@ -21,15 +21,16 @@ final class ServerException extends AppException {
 
 /// Network-level failure: no connectivity, timeout, DNS error.
 final class NetworkException extends AppException {
-  const NetworkException([super.message = 'Network unavailable']);
+  const NetworkException([String message = 'Network unavailable']) : super(message);
 }
 
 /// Session has expired or is absent; redirect to login.
 final class UnauthorizedException extends AppException {
-  const UnauthorizedException([super.message = 'Unauthorised']);
+  const UnauthorizedException([String message = 'Unauthorised']) : super(message);
 }
 
 /// Unexpected local failure: JSON parse error, assertion, etc.
 final class UnexpectedException extends AppException {
-  const UnexpectedException([super.message = 'An unexpected error occurred']);
+  const UnexpectedException([String message = 'An unexpected error occurred'])
+      : super(message);
 }

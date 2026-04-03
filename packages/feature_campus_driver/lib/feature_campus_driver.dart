@@ -1,4 +1,4 @@
 /// Public API for the campus driver feature module.
-library feature_campus_driver;
+library;
 
 export 'src/routes.dart';

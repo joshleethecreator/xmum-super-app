@@ -1,4 +1,4 @@
 /// Public API for the notifications feature module.
-library feature_notifications;
+library;
 
 export 'src/routes.dart';

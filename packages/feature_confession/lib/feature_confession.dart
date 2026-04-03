@@ -1,4 +1,4 @@
 /// Public API for the confession feature module.
-library feature_confession;
+library;
 
 export 'src/routes.dart';
